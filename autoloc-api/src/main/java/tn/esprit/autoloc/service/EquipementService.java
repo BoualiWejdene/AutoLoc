@@ -6,10 +6,14 @@ import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.repository.EquipementRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class EquipementService implements IEquipementService{
-    final EquipementRepository equipementRepository;
+public class EquipementService implements IEquipementService {
+
+    private final EquipementRepository equipementRepository;
+
     @Override
     public List<Equipement> retrieveAllEquipements() {
         return equipementRepository.findAll();
@@ -17,7 +21,8 @@ public class EquipementService implements IEquipementService{
 
     @Override
     public Equipement retrieveEquipement(Long equipementId) {
-        return equipementRepository.findById(equipementId).get();
+        return equipementRepository.findById(equipementId)
+                .orElseThrow(() -> new NoSuchElementException("Equipement introuvable avec l'id : " + equipementId));
     }
 
     @Override
@@ -27,7 +32,7 @@ public class EquipementService implements IEquipementService{
 
     @Override
     public void removeEquipement(Long equipementId) {
-            equipementRepository.deleteById(equipementId);
+        equipementRepository.deleteById(equipementId);
     }
 
     @Override

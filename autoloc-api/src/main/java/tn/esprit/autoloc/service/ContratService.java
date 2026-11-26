@@ -6,11 +6,14 @@ import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.repository.ContratRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class ContratService implements IContratService{
+public class ContratService implements IContratService {
 
-    final ContratRepository contratRepository;
+    private final ContratRepository contratRepository;
+
     @Override
     public List<Contrat> retrieveAllContrats() {
         return contratRepository.findAll();
@@ -18,7 +21,8 @@ public class ContratService implements IContratService{
 
     @Override
     public Contrat retrieveContrat(Long contratId) {
-        return contratRepository.findById(contratId).get();
+        return contratRepository.findById(contratId)
+                .orElseThrow(() -> new NoSuchElementException("Contrat introuvable avec l'id : " + contratId));
     }
 
     @Override
@@ -28,7 +32,7 @@ public class ContratService implements IContratService{
 
     @Override
     public void removeContrat(Long contratId) {
-            contratRepository.deleteById(contratId);
+        contratRepository.deleteById(contratId);
     }
 
     @Override

@@ -11,7 +11,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ContratController {
 
-    IContratService iContratService;
+    final IContratService iContratService;
     @GetMapping("contrats")
     public List<Contrat> getContrats(){
         return iContratService.retrieveAllContrats();

@@ -6,10 +6,14 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.repository.ReservationRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class ReservationService implements IReservationService{
-    final ReservationRepository reservationRepository;
+public class ReservationService implements IReservationService {
+
+    private final ReservationRepository reservationRepository;
+
     @Override
     public List<Reservation> retrieveAllReservations() {
         return reservationRepository.findAll();
@@ -17,7 +21,8 @@ public class ReservationService implements IReservationService{
 
     @Override
     public Reservation retrieveReservation(Long reservationId) {
-        return reservationRepository.findById(reservationId).get();
+        return reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new NoSuchElementException("Reservation introuvable avec l'id : " + reservationId));
     }
 
     @Override

@@ -6,10 +6,14 @@ import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.repository.PaiementRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class PaiementService implements IPaiementService{
-    final PaiementRepository paiementRepository;
+public class PaiementService implements IPaiementService {
+
+    private final PaiementRepository paiementRepository;
+
     @Override
     public List<Paiement> retrieveAllPaiements() {
         return paiementRepository.findAll();
@@ -17,7 +21,8 @@ public class PaiementService implements IPaiementService{
 
     @Override
     public Paiement retrievePaiement(Long paiementId) {
-        return paiementRepository.findById(paiementId).get();
+        return paiementRepository.findById(paiementId)
+                .orElseThrow(() -> new NoSuchElementException("Paiement introuvable avec l'id : " + paiementId));
     }
 
     @Override

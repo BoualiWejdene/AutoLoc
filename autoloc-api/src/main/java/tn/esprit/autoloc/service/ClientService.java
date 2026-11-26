@@ -6,11 +6,13 @@ import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.repository.ClientRepository;
 
 import java.util.List;
+
 @Service
 @AllArgsConstructor
-public class ClientService implements IClientService{
+public class ClientService implements IClientService {
 
     final ClientRepository clientRepository;
+
     @Override
     public List<Client> retrieveAllClient() {
         return clientRepository.findAll();
@@ -18,7 +20,8 @@ public class ClientService implements IClientService{
 
     @Override
     public Client retrieveClient(Long clientId) {
-        return clientRepository.findById(clientId).get();
+        return clientRepository.findById(clientId)
+                .orElseThrow(() -> new RuntimeException("Client introuvable : " + clientId));
     }
 
     @Override

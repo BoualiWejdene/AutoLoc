@@ -2,9 +2,7 @@ package tn.esprit.autoloc.web.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Employe;
-import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.service.IEmployeService;
 
 import java.util.List;

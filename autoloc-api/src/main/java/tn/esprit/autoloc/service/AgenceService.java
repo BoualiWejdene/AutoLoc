@@ -1,13 +1,11 @@
 package tn.esprit.autoloc.service;
 
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.repository.AgenceRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -22,7 +20,8 @@ public class AgenceService implements IAgenceService {
 
     @Override
     public Agence retrieveAgence(Long agenceId) {
-        return agenceRepository.findById(agenceId).get();
+        return agenceRepository.findById(agenceId)
+                .orElseThrow(() -> new RuntimeException("Agence introuvable : " + agenceId));
     }
 
     @Override

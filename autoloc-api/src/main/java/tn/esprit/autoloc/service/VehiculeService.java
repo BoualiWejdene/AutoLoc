@@ -10,12 +10,15 @@ import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class VehiculeService implements IVehiculeService{
-    final VehiculeRepository vehiculeRepository;
-    final AgenceRepository agenceRepository;
-    final EquipementRepository equipementRepository;
+public class VehiculeService implements IVehiculeService {
+
+    private final VehiculeRepository vehiculeRepository;
+    private final AgenceRepository agenceRepository;
+    private final EquipementRepository equipementRepository;
 
     @Override
     public List<Vehicule> retrieveAllVehicules() {
@@ -24,7 +27,7 @@ public class VehiculeService implements IVehiculeService{
 
     @Override
     public Vehicule retrieveVehicule(Long vehiculeId) {
-        return vehiculeRepository.findById(vehiculeId).get();
+        return findVehicule(vehiculeId);
     }
 
     @Override
@@ -34,7 +37,7 @@ public class VehiculeService implements IVehiculeService{
 
     @Override
     public void removeVehicule(Long vehiculeId) {
-            vehiculeRepository.deleteById(vehiculeId);
+        vehiculeRepository.deleteById(vehiculeId);
     }
 
     @Override
@@ -44,21 +47,18 @@ public class VehiculeService implements IVehiculeService{
 
     @Override
     public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
-        Vehicule vehicule = vehiculeRepository.findById(idVehicule).get();
-        Agence agence = agenceRepository.findById(idAgence).get();
-
+        Vehicule vehicule = findVehicule(idVehicule);
+        Agence agence = findAgence(idAgence);
 
         vehicule.setAgence(agence);
 
         return vehiculeRepository.save(vehicule);
-
     }
 
     @Override
     public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
-
-        Vehicule vehicule = vehiculeRepository.findById(idVehicule).get();
-        Equipement equipement = equipementRepository.findById(idEquipement).get();
+        Vehicule vehicule = findVehicule(idVehicule);
+        Equipement equipement = findEquipement(idEquipement);
 
         vehicule.getEquipements().add(equipement);
 
@@ -67,8 +67,8 @@ public class VehiculeService implements IVehiculeService{
 
     @Override
     public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
-        Vehicule vehicule = vehiculeRepository.findById(idVehicule).get();
-        Equipement equipement = equipementRepository.findById(idEquipement).get();
+        Vehicule vehicule = findVehicule(idVehicule);
+        Equipement equipement = findEquipement(idEquipement);
 
         vehicule.getEquipements().remove(equipement);
 
@@ -76,4 +76,19 @@ public class VehiculeService implements IVehiculeService{
     }
 
 
+
+    private Vehicule findVehicule(Long id) {
+        return vehiculeRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Vehicule introuvable avec l'id : " + id));
+    }
+
+    private Agence findAgence(Long id) {
+        return agenceRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Agence introuvable avec l'id : " + id));
+    }
+
+    private Equipement findEquipement(Long id) {
+        return equipementRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Equipement introuvable avec l'id : " + id));
+    }
 }

@@ -8,19 +8,23 @@ import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EmployeRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class EmployeService implements IEmployeService{
-    final EmployeRepository employeRepository;
-    final AgenceRepository agenceRepository;
+public class EmployeService implements IEmployeService {
+
+    private final EmployeRepository employeRepository;
+    private final AgenceRepository agenceRepository;
+
     @Override
     public List<Employe> retrieveAllEmployes() {
         return employeRepository.findAll();
     }
 
     @Override
-    public Employe retrieveEmploye(Long employetId) {
-        return employeRepository.findById(employetId).get();
+    public Employe retrieveEmploye(Long employeId) {
+        return findEmploye(employeId);
     }
 
     @Override
@@ -40,8 +44,7 @@ public class EmployeService implements IEmployeService{
 
     @Override
     public Employe desaffecterEmploye(Long idEmploye) {
-        Employe employe = employeRepository.findById(idEmploye)
-                .orElseThrow(() -> new RuntimeException("Employe introuvable"));
+        Employe employe = findEmploye(idEmploye);
 
         employe.setAgence(null);
 
@@ -50,15 +53,23 @@ public class EmployeService implements IEmployeService{
 
     @Override
     public Employe affecterEmploye(Long idEmploye, Long idAgence) {
-
-        Employe employe = employeRepository.findById(idEmploye)
-                .orElseThrow(() -> new RuntimeException("Employe introuvable"));
-
-        Agence agence = agenceRepository.findById(idAgence)
-                .orElseThrow(() -> new RuntimeException("Agence introuvable"));
+        Employe employe = findEmploye(idEmploye);
+        Agence agence = findAgence(idAgence);
 
         employe.setAgence(agence);
 
         return employeRepository.save(employe);
+    }
+
+
+
+    private Employe findEmploye(Long id) {
+        return employeRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Employe introuvable avec l'id : " + id));
+    }
+
+    private Agence findAgence(Long id) {
+        return agenceRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Agence introuvable avec l'id : " + id));
     }
 }

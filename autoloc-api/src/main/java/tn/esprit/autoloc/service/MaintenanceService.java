@@ -6,10 +6,14 @@ import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+
 @Service
 @AllArgsConstructor
-public class MaintenanceService implements IMaintenanceService{
-    final MaintenanceRepository maintenanceRepository;
+public class MaintenanceService implements IMaintenanceService {
+
+    private final MaintenanceRepository maintenanceRepository;
+
     @Override
     public List<Maintenance> retrieveAllMaintenances() {
         return maintenanceRepository.findAll();
@@ -17,7 +21,8 @@ public class MaintenanceService implements IMaintenanceService{
 
     @Override
     public Maintenance retrieveMaintenance(Long maintenanceId) {
-        return maintenanceRepository.findById(maintenanceId).get();
+        return maintenanceRepository.findById(maintenanceId)
+                .orElseThrow(() -> new NoSuchElementException("Maintenance introuvable avec l'id : " + maintenanceId));
     }
 
     @Override
@@ -27,7 +32,7 @@ public class MaintenanceService implements IMaintenanceService{
 
     @Override
     public void removeMaintenance(Long maintenanceId) {
-            maintenanceRepository.deleteById(maintenanceId);
+        maintenanceRepository.deleteById(maintenanceId);
     }
 
     @Override
