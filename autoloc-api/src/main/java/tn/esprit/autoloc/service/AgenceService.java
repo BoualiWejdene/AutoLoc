@@ -3,30 +3,35 @@ package tn.esprit.autoloc.service;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.dto.AgenceRequestDto;
+import tn.esprit.autoloc.dto.AgenceResponseDto;
+import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.AgenceRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @AllArgsConstructor
 public class AgenceService implements IAgenceService {
 
-    final AgenceRepository agenceRepository;
+    private final AgenceRepository agenceRepository;
+    private final AgenceMapper agenceMapper;
 
     @Override
-    public List<Agence> retrieveAllAgences() {
-        return agenceRepository.findAll();
+    public List<AgenceResponseDto> retrieveAllAgences() {
+        return agenceMapper.toDtoList(agenceRepository.findAll());
     }
 
     @Override
-    public Agence retrieveAgence(Long agenceId) {
-        return agenceRepository.findById(agenceId)
-                .orElseThrow(() -> new RuntimeException("Agence introuvable : " + agenceId));
+    public AgenceResponseDto retrieveAgence(Long agenceId) {
+        return agenceMapper.toDto(findAgence(agenceId));
     }
 
     @Override
-    public Agence addAgence(Agence a) {
-        return agenceRepository.save(a);
+    public AgenceResponseDto addAgence(AgenceRequestDto dto) {
+        Agence agence = agenceMapper.toEntity(dto);
+        return agenceMapper.toDto(agenceRepository.save(agence));
     }
 
     @Override
@@ -35,7 +40,14 @@ public class AgenceService implements IAgenceService {
     }
 
     @Override
-    public Agence modifyAgence(Agence agence) {
-        return agenceRepository.save(agence);
+    public AgenceResponseDto modifyAgence(Long agenceId, AgenceRequestDto dto) {
+        Agence agence = findAgence(agenceId);
+        agenceMapper.updateEntity(dto, agence);
+        return agenceMapper.toDto(agenceRepository.save(agence));
+    }
+
+    private Agence findAgence(Long id) {
+        return agenceRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Agence introuvable avec l'id : " + id));
     }
 }

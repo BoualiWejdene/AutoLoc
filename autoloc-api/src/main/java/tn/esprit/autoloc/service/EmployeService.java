@@ -4,11 +4,15 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.dto.EmployeRequestDto;
+import tn.esprit.autoloc.dto.EmployeResponseDto;
+import tn.esprit.autoloc.mapper.EmployeMapper;
 import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EmployeRepository;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+
 
 @Service
 @AllArgsConstructor
@@ -16,20 +20,22 @@ public class EmployeService implements IEmployeService {
 
     private final EmployeRepository employeRepository;
     private final AgenceRepository agenceRepository;
+    private final EmployeMapper employeMapper;
 
     @Override
-    public List<Employe> retrieveAllEmployes() {
-        return employeRepository.findAll();
+    public List<EmployeResponseDto> retrieveAllEmployes() {
+        return employeMapper.toDtoList(employeRepository.findAll());
     }
 
     @Override
-    public Employe retrieveEmploye(Long employeId) {
-        return findEmploye(employeId);
+    public EmployeResponseDto retrieveEmploye(Long employeId) {
+        return employeMapper.toDto(findEmploye(employeId));
     }
 
     @Override
-    public Employe addEmploye(Employe e) {
-        return employeRepository.save(e);
+    public EmployeResponseDto addEmploye(EmployeRequestDto dto) {
+        Employe employe = employeMapper.toEntity(dto);
+        return employeMapper.toDto(employeRepository.save(employe));
     }
 
     @Override
@@ -38,30 +44,26 @@ public class EmployeService implements IEmployeService {
     }
 
     @Override
-    public Employe modifyEmploye(Employe employe) {
-        return employeRepository.save(employe);
+    public EmployeResponseDto modifyEmploye(Long employeId, EmployeRequestDto dto) {
+        Employe employe = findEmploye(employeId);
+        employeMapper.updateEntity(dto, employe);
+        return employeMapper.toDto(employeRepository.save(employe));
     }
 
     @Override
-    public Employe desaffecterEmploye(Long idEmploye) {
+    public EmployeResponseDto desaffecterEmploye(Long idEmploye) {
         Employe employe = findEmploye(idEmploye);
-
         employe.setAgence(null);
-
-        return employeRepository.save(employe);
+        return employeMapper.toDto(employeRepository.save(employe));
     }
 
     @Override
-    public Employe affecterEmploye(Long idEmploye, Long idAgence) {
+    public EmployeResponseDto affecterEmploye(Long idEmploye, Long idAgence) {
         Employe employe = findEmploye(idEmploye);
         Agence agence = findAgence(idAgence);
-
         employe.setAgence(agence);
-
-        return employeRepository.save(employe);
+        return employeMapper.toDto(employeRepository.save(employe));
     }
-
-
 
     private Employe findEmploye(Long id) {
         return employeRepository.findById(id)
