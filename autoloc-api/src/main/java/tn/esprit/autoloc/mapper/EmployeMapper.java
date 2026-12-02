@@ -4,8 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import tn.esprit.autoloc.domain.Employe;
-import tn.esprit.autoloc.dto.EmployeRequestDto;
-import tn.esprit.autoloc.dto.EmployeResponseDto;
+import tn.esprit.autoloc.web.dto.EmployeRequestDto;
+import tn.esprit.autoloc.web.dto.EmployeResponseDto;
 
 
 import java.util.List;

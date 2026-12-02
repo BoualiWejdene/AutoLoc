@@ -1,8 +1,13 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.web.dto.EquipementRequestDto;
+import tn.esprit.autoloc.web.dto.EquipementResponseDto;
 import tn.esprit.autoloc.service.IEquipementService;
 
 import java.util.List;
@@ -11,29 +16,45 @@ import java.util.List;
 @AllArgsConstructor
 public class EquipementController {
 
-    IEquipementService iEquipementService;
+    private final IEquipementService iEquipementService;
+
     @GetMapping("equipements")
-    public List<Equipement> getEquipements(){
+    public List<EquipementResponseDto> getEquipements() {
         return iEquipementService.retrieveAllEquipements();
     }
 
     @GetMapping("equipements/{equipementId}")
-    public Equipement getEquipement(@PathVariable("equipementId") Long equipementid){
-        return iEquipementService.retrieveEquipement(equipementid);
+    public EquipementResponseDto getEquipement(@PathVariable("equipementId") Long equipementId) {
+        return iEquipementService.retrieveEquipement(equipementId);
     }
 
     @PostMapping("addEquipement")
-    public Equipement addEquipement(@RequestBody Equipement e){
-        return iEquipementService.addEquipement(e);
+    public ResponseEntity<Object> addEquipement(@Valid @RequestBody EquipementRequestDto dto,
+                                                BindingResult result) {
+        if (result.hasErrors()) {
+            return ResponseEntity.badRequest().body(extraireErreurs(result));
+        }
+        return ResponseEntity.ok(iEquipementService.addEquipement(dto));
     }
 
     @DeleteMapping("deleteEquipement")
-    public void removeEquipement(@RequestParam Long equipementId){
+    public void removeEquipement(@RequestParam Long equipementId) {
         iEquipementService.removeEquipement(equipementId);
     }
 
-    @PutMapping("modifyEquipement")
-    public void modifyEquipement(@RequestBody Equipement e){
-        iEquipementService.modifyEquipement(e);
+    @PutMapping("modifyEquipement/{equipementId}")
+    public ResponseEntity<Object> modifyEquipement(@PathVariable Long equipementId,
+                                                   @Valid @RequestBody EquipementRequestDto dto,
+                                                   BindingResult result) {
+        if (result.hasErrors()) {
+            return ResponseEntity.badRequest().body(extraireErreurs(result));
+        }
+        return ResponseEntity.ok(iEquipementService.modifyEquipement(equipementId, dto));
+    }
+
+    private List<String> extraireErreurs(BindingResult result) {
+        return result.getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .toList();
     }
 }

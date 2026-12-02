@@ -7,8 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.dto.AgenceRequestDto;
-import tn.esprit.autoloc.dto.AgenceResponseDto;
+import tn.esprit.autoloc.web.dto.AgenceRequestDto;
+import tn.esprit.autoloc.web.dto.AgenceResponseDto;
 import tn.esprit.autoloc.service.IAgenceService;
 
 import java.util.List;

@@ -5,12 +5,17 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
+
+import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
+import tn.esprit.autoloc.web.dto.VehiculeRequestDto;
+import tn.esprit.autoloc.web.dto.VehiculeResponseDto;
 
 import java.util.List;
 import java.util.NoSuchElementException;
+
 
 @Service
 @AllArgsConstructor
@@ -19,20 +24,22 @@ public class VehiculeService implements IVehiculeService {
     private final VehiculeRepository vehiculeRepository;
     private final AgenceRepository agenceRepository;
     private final EquipementRepository equipementRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     @Override
-    public List<Vehicule> retrieveAllVehicules() {
-        return vehiculeRepository.findAll();
+    public List<VehiculeResponseDto> retrieveAllVehicules() {
+        return vehiculeMapper.toDtoList(vehiculeRepository.findAll());
     }
 
     @Override
-    public Vehicule retrieveVehicule(Long vehiculeId) {
-        return findVehicule(vehiculeId);
+    public VehiculeResponseDto retrieveVehicule(Long vehiculeId) {
+        return vehiculeMapper.toDto(findVehicule(vehiculeId));
     }
 
     @Override
-    public Vehicule addVehicule(Vehicule v) {
-        return vehiculeRepository.save(v);
+    public VehiculeResponseDto addVehicule(VehiculeRequestDto dto) {
+        Vehicule vehicule = vehiculeMapper.toEntity(dto);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
 
     @Override
@@ -41,45 +48,39 @@ public class VehiculeService implements IVehiculeService {
     }
 
     @Override
-    public Vehicule modifyVehicule(Vehicule vehicule) {
-        return vehiculeRepository.save(vehicule);
+    public VehiculeResponseDto modifyVehicule(Long vehiculeId, VehiculeRequestDto dto) {
+        Vehicule vehicule = findVehicule(vehiculeId);
+        vehiculeMapper.updateEntity(dto, vehicule);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
 
     @Override
-    public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
+    public VehiculeResponseDto affecterVehicule(Long idVehicule, Long idAgence) {
         Vehicule vehicule = findVehicule(idVehicule);
         Agence agence = findAgence(idAgence);
-
         vehicule.setAgence(agence);
-
-        return vehiculeRepository.save(vehicule);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
 
     @Override
-    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+    public VehiculeResponseDto affecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = findVehicule(idVehicule);
         Equipement equipement = findEquipement(idEquipement);
-
         vehicule.getEquipements().add(equipement);
-
-        return vehiculeRepository.save(vehicule);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
 
     @Override
-    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+    public VehiculeResponseDto desaffecterEquipement(Long idVehicule, Long idEquipement) {
         Vehicule vehicule = findVehicule(idVehicule);
         Equipement equipement = findEquipement(idEquipement);
-
         vehicule.getEquipements().remove(equipement);
-
-        return vehiculeRepository.save(vehicule);
+        return vehiculeMapper.toDto(vehiculeRepository.save(vehicule));
     }
-
-
 
     private Vehicule findVehicule(Long id) {
         return vehiculeRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Vehicule introuvable avec l'id : " + id));
+                .orElseThrow(() -> new NoSuchElementException("Véhicule introuvable avec l'id : " + id));
     }
 
     private Agence findAgence(Long id) {
@@ -89,6 +90,6 @@ public class VehiculeService implements IVehiculeService {
 
     private Equipement findEquipement(Long id) {
         return equipementRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Equipement introuvable avec l'id : " + id));
+                .orElseThrow(() -> new NoSuchElementException("Équipement introuvable avec l'id : " + id));
     }
 }

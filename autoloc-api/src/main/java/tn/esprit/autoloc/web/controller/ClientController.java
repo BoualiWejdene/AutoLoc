@@ -1,9 +1,14 @@
 package tn.esprit.autoloc.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.web.dto.ClientRequestDto;
+import tn.esprit.autoloc.web.dto.ClientResponseDto;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.util.List;
@@ -12,22 +17,25 @@ import java.util.List;
 @AllArgsConstructor
 public class ClientController {
 
-    final IClientService iClientService;
+    private final IClientService iClientService;
 
     @GetMapping("clients")
-    public List<Client> getClients() {
+    public List<ClientResponseDto> getClients() {
         return iClientService.retrieveAllClient();
     }
 
     @GetMapping("clients/{clientId}")
-    public Client getClient(@PathVariable("clientId") Long clientId) {
+    public ClientResponseDto getClient(@PathVariable("clientId") Long clientId) {
         return iClientService.retrieveClient(clientId);
     }
 
     @PostMapping("addClient")
-    @ResponseStatus(HttpStatus.CREATED)
-    public Client addClient(@RequestBody Client c) {
-        return iClientService.addClient(c);
+    public ResponseEntity<Object> addClient(@Valid @RequestBody ClientRequestDto dto,
+                                            BindingResult result) {
+        if (result.hasErrors()) {
+            return ResponseEntity.badRequest().body(extraireErreurs(result));
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(iClientService.addClient(dto));
     }
 
     @DeleteMapping("deleteClient")
@@ -35,8 +43,19 @@ public class ClientController {
         iClientService.removeClient(clientId);
     }
 
-    @PutMapping("modifyClient")
-    public Client modifyClient(@RequestBody Client c) {
-        return iClientService.modifyClient(c);
+    @PutMapping("modifyClient/{clientId}")
+    public ResponseEntity<Object> modifyClient(@PathVariable Long clientId,
+                                               @Valid @RequestBody ClientRequestDto dto,
+                                               BindingResult result) {
+        if (result.hasErrors()) {
+            return ResponseEntity.badRequest().body(extraireErreurs(result));
+        }
+        return ResponseEntity.ok(iClientService.modifyClient(clientId, dto));
+    }
+
+    private List<String> extraireErreurs(BindingResult result) {
+        return result.getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .toList();
     }
 }

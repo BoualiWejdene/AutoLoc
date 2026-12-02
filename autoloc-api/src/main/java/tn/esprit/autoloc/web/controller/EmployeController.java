@@ -6,8 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.dto.EmployeRequestDto;
-import tn.esprit.autoloc.dto.EmployeResponseDto;
+import tn.esprit.autoloc.web.dto.EmployeRequestDto;
+import tn.esprit.autoloc.web.dto.EmployeResponseDto;
 import tn.esprit.autoloc.service.IEmployeService;
 
 import java.util.List;

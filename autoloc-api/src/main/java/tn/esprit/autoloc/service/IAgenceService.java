@@ -1,8 +1,8 @@
 package tn.esprit.autoloc.service;
 
 
-import tn.esprit.autoloc.dto.AgenceRequestDto;
-import tn.esprit.autoloc.dto.AgenceResponseDto;
+import tn.esprit.autoloc.web.dto.AgenceRequestDto;
+import tn.esprit.autoloc.web.dto.AgenceResponseDto;
 
 import java.util.List;
 

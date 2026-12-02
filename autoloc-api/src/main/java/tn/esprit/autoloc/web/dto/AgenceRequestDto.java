@@ -1,4 +1,4 @@
-package tn.esprit.autoloc.dto;
+package tn.esprit.autoloc.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -24,6 +24,6 @@ public class AgenceRequestDto {
     private String adresse;
 
     @NotBlank(message = "Le téléphone est obligatoire")
-    @Pattern(regexp = "^[0-9]{8}$", message = "Le téléphone doit contenir exactement 8 chiffres")
+    @Pattern(regexp = "^\\d{8}$", message = "Le téléphone doit contenir exactement 8 chiffres")
     private String telephone;
 }

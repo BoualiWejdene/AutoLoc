@@ -1,20 +1,17 @@
 package tn.esprit.autoloc.service;
 
-
-import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.VehiculeRequestDto;
+import tn.esprit.autoloc.web.dto.VehiculeResponseDto;
 
 import java.util.List;
 
 public interface IVehiculeService {
-    public List<Vehicule> retrieveAllVehicules();
-    public Vehicule retrieveVehicule(Long vehiculeId);
-    public Vehicule addVehicule(Vehicule v);
-
-    public void removeVehicule(Long vehiculeId);
-    public Vehicule modifyVehicule(Vehicule vehicule);
-
-    public Vehicule affecterVehicule(Long idVehicule, Long idAgence);
-
-    Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
-    Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement);
+    List<VehiculeResponseDto> retrieveAllVehicules();
+    VehiculeResponseDto retrieveVehicule(Long vehiculeId);
+    VehiculeResponseDto addVehicule(VehiculeRequestDto dto);
+    void removeVehicule(Long vehiculeId);
+    VehiculeResponseDto modifyVehicule(Long vehiculeId, VehiculeRequestDto dto);
+    VehiculeResponseDto affecterVehicule(Long idVehicule, Long idAgence);
+    VehiculeResponseDto affecterEquipement(Long idVehicule, Long idEquipement);
+    VehiculeResponseDto desaffecterEquipement(Long idVehicule, Long idEquipement);
 }

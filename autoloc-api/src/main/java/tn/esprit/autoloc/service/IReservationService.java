@@ -1,15 +1,15 @@
 package tn.esprit.autoloc.service;
 
-
-import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.web.dto.ReservationRequestDto;
+import tn.esprit.autoloc.web.dto.ReservationResponseDto;
 
 import java.util.List;
 
 public interface IReservationService {
-    public List<Reservation> retrieveAllReservations();
-    public Reservation retrieveReservation(Long reservationId);
-    public Reservation addReservation(Reservation r);
+    List<ReservationResponseDto> retrieveAllReservations();
+    ReservationResponseDto retrieveReservation(Long reservationId);
+    ReservationResponseDto addReservation(ReservationRequestDto dto);
+    void removeReservation(Long reservationId);
+    ReservationResponseDto modifyReservation(Long reservationId, ReservationRequestDto dto);
 
-    public void removeReservation(Long reservationId);
-    public Reservation modifyReservation(Reservation reservation);
 }

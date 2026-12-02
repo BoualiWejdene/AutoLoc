@@ -1,15 +1,17 @@
 package tn.esprit.autoloc.service;
 
-
-import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.web.dto.EquipementRequestDto;
+import tn.esprit.autoloc.web.dto.EquipementResponseDto;
 
 import java.util.List;
-
 public interface IEquipementService {
-    public List<Equipement> retrieveAllEquipements();
-    public Equipement retrieveEquipement(Long equipementId);
-    public Equipement addEquipement(Equipement e);
+    List<EquipementResponseDto> retrieveAllEquipements();
 
-    public void removeEquipement(Long equipementId);
-    public Equipement modifyEquipement(Equipement equipement);
+    EquipementResponseDto retrieveEquipement(Long equipementId);
+
+    EquipementResponseDto addEquipement(EquipementRequestDto dto);
+
+    void removeEquipement(Long equipementId);
+
+    EquipementResponseDto modifyEquipement(Long equipementId, EquipementRequestDto dto);
 }

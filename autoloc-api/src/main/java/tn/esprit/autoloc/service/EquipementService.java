@@ -3,6 +3,9 @@ package tn.esprit.autoloc.service;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.web.dto.EquipementRequestDto;
+import tn.esprit.autoloc.web.dto.EquipementResponseDto;
+import tn.esprit.autoloc.mapper.EquipementMapper;
 import tn.esprit.autoloc.repository.EquipementRepository;
 
 import java.util.List;
@@ -13,21 +16,22 @@ import java.util.NoSuchElementException;
 public class EquipementService implements IEquipementService {
 
     private final EquipementRepository equipementRepository;
+    private final EquipementMapper equipementMapper;
 
     @Override
-    public List<Equipement> retrieveAllEquipements() {
-        return equipementRepository.findAll();
+    public List<EquipementResponseDto> retrieveAllEquipements() {
+        return equipementMapper.toDtoList(equipementRepository.findAll());
     }
 
     @Override
-    public Equipement retrieveEquipement(Long equipementId) {
-        return equipementRepository.findById(equipementId)
-                .orElseThrow(() -> new NoSuchElementException("Equipement introuvable avec l'id : " + equipementId));
+    public EquipementResponseDto retrieveEquipement(Long equipementId) {
+        return equipementMapper.toDto(findEquipement(equipementId));
     }
 
     @Override
-    public Equipement addEquipement(Equipement e) {
-        return equipementRepository.save(e);
+    public EquipementResponseDto addEquipement(EquipementRequestDto dto) {
+        Equipement equipement = equipementMapper.toEntity(dto);
+        return equipementMapper.toDto(equipementRepository.save(equipement));
     }
 
     @Override
@@ -36,7 +40,14 @@ public class EquipementService implements IEquipementService {
     }
 
     @Override
-    public Equipement modifyEquipement(Equipement equipement) {
-        return equipementRepository.save(equipement);
+    public EquipementResponseDto modifyEquipement(Long equipementId, EquipementRequestDto dto) {
+        Equipement equipement = findEquipement(equipementId);
+        equipementMapper.updateEntity(dto, equipement);
+        return equipementMapper.toDto(equipementRepository.save(equipement));
+    }
+
+    private Equipement findEquipement(Long id) {
+        return equipementRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Equipement introuvable avec l'id : " + id));
     }
 }
